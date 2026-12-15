@@ -11,6 +11,16 @@ window.GAMES = [
     tags: ['言葉', '1人用'],
     added: '2026-12-15'
   }
+  {
+    id: 'daifugou',
+    title: 'ローカルルール大富豪',
+    desc: '40個以上のローカルルールが含まれている大富豪。',
+    path: 'games/daifugou/',
+    emoji: '🃏',
+    color: '#1b8a5a',
+    tags: ['カードゲーム', '1人用'],
+    added: '2026-12-15'
+  }
   // 追加例:
   // { id: 'my-game', title: 'ゲーム名', desc: '説明文', path: 'games/my-game/', emoji: '🎮', color: '#3a54d4', tags: ['カード'], added: '2026-12-20' },
 ];
