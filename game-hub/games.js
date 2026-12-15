@@ -10,7 +10,7 @@ window.GAMES = [
     color: '#1b8a5a',
     tags: ['言葉', '1人用'],
     added: '2026-12-15'
-  }
+  },
   {
     id: 'daifugou',
     title: 'ローカルルール大富豪',
