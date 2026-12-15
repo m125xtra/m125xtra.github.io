@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ゲーム置き場</title>
+<meta name="description" content="ブラウザですぐ遊べる自作ゲームの置き場です。">
+<style>
+:root{--bg:#e9edf5;--card:#fff;--ink:#1a2033;--sub:#5d6782;--line:#cfd6e6;--ac:#3a54d4;color-scheme:light dark}
+@media (prefers-color-scheme:dark){:root{--bg:#10142a;--card:#1a2040;--ink:#eef1ff;--sub:#9aa5cc;--line:#2d3566;--ac:#8fa2ff}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Hiragino Maru Gothic ProN","Hiragino Sans","Yu Gothic UI","Noto Sans JP",sans-serif;line-height:1.7}
+main{max-width:980px;margin:0 auto;padding:40px 20px 64px}
+h1{font-size:clamp(2rem,6vw,3.2rem);line-height:1.15;margin:0 0 8px;letter-spacing:.02em}
+.lead{color:var(--sub);margin:0 0 28px;max-width:34em}
+.bar{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin-bottom:22px}
+#q{flex:1 1 220px;min-width:0;font:inherit;padding:11px 14px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink)}
+#q:focus-visible,.chip:focus-visible,.game:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+#tags{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font:inherit;font-size:.9rem;padding:6px 14px;border-radius:999px;border:2px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#count{color:var(--sub);font-size:.9rem;margin-left:auto}
+#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:22px;align-items:start}
+.game{display:block;text-decoration:none;color:inherit;background:var(--card);border-radius:6px 6px 14px 14px;overflow:hidden;border:2px solid var(--c);transition:transform .15s}
+.game:hover{transform:translateY(-4px)}
+.tile{position:relative;background:var(--c);height:132px;display:grid;place-items:center;clip-path:polygon(0 0,16px 0,22px 10px,calc(100% - 22px) 10px,calc(100% - 16px) 0,100% 0,100% 100%,0 100%)}
+.emo{width:76px;height:76px;border-radius:14px;background:rgba(255,255,255,.92);display:grid;place-items:center;font-size:2.4rem;margin-top:10px}
+.new{position:absolute;right:10px;bottom:8px;font-size:.75rem;font-weight:700;background:#fff;color:#1a2033;padding:1px 9px;border-radius:999px}
+.body{padding:14px 16px 18px}
+.body h2{font-size:1.2rem;margin:0 0 4px}
+.body p{margin:0 0 10px;color:var(--sub);font-size:.9rem}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tags span{font-size:.78rem;padding:1px 10px;border-radius:999px;background:var(--bg);color:var(--sub)}
+#empty{color:var(--sub);padding:32px 0}
+@media (prefers-reduced-motion:reduce){.game{transition:none}.game:hover{transform:none}}
+</style>
+</head>
+<body>
+<main>
+<h1>ゲーム置き場</h1>
+<p class="lead">ブラウザですぐ遊べる自作ゲームを置いています。気になるカードをタップして始めてください。</p>
+<div class="bar">
+<input id="q" type="search" placeholder="ゲーム名・説明で探す" aria-label="ゲームを検索">
+<div id="tags" role="group" aria-label="タグで絞り込み"></div>
+<span id="count" aria-live="polite"></span>
+</div>
+<div id="list"></div>
+<p id="empty" hidden>条件に合うゲームがありません。検索語やタグを変えてみてください。</p>
+</main>
+<script src="games.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const G=(window.GAMES||[]).slice().sort((a,b)=>(b.added||'').localeCompare(a.added||''));
+const TAGS=[...new Set(G.flatMap(g=>g.tags||[]))];
+let tag='';
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+function chips(){
+  const box=$('tags');box.replaceChildren();
+  if(!TAGS.length)return;
+  ['すべて',...TAGS].forEach(t=>{
+    const on=(t==='すべて'&&!tag)||t===tag;
+    const b=el('button','chip'+(on?' on':''),t);b.type='button';b.setAttribute('aria-pressed',on);
+    b.onclick=()=>{tag=t==='すべて'?'':t;chips();draw()};box.append(b);
+  });
+}
+function draw(){
+  const q=$('q').value.trim().toLowerCase();
+  const rows=G.filter(g=>(!tag||(g.tags||[]).includes(tag))&&(!q||(g.title+(g.desc||'')+(g.tags||[]).join(' ')).toLowerCase().includes(q)));
+  const box=$('list');box.replaceChildren();
+  $('count').textContent=rows.length+'本';
+  $('empty').hidden=rows.length>0;
+  rows.forEach(g=>{
+    const a=el('a','game');a.href=g.path;a.style.setProperty('--c',g.color||'#3a54d4');
+    const t=el('div','tile');t.append(el('span','emo',g.emoji||'🎮'));
+    if(g.added&&Date.now()-Date.parse(g.added)<30*864e5)t.append(el('span','new','新着'));
+    const b=el('div','body');b.append(el('h2',null,g.title),el('p',null,g.desc||''));
+    const tg=el('div','tags');(g.tags||[]).forEach(x=>tg.append(el('span',null,x)));b.append(tg);
+    a.append(t,b);box.append(a);
+  });
+}
+$('q').addEventListener('input',draw);chips();draw();
+</script>
+</body>
+</html>
